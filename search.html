@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Users</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <img src="images/logo.png" alt="Logo" width="50" class="me-2">
+        Federal User Dashboard
+      </a>
+
+      <form class="d-flex ms-auto" id="headerSearchForm">
+        <input class="form-control me-2" type="search" placeholder="Search by name or passport" id="headerSearchInput">
+        <button class="btn btn-light" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="results" class="row g-4"></div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+  // Get query from ?query=...
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get("query");
+
+  if (query) {
+    $.get(`/users?search=${query}`, function(data) {
+      if (data.length === 0) {
+        $("#results").html("<p>No users found.</p>");
+      } else {
+        let html = "";
+        data.forEach(user => {
+          html += `
+            <div class="col-md-4">
+              <div class="card shadow-sm p-3">
+                <img src="${user.passport}" class="card-img-top" alt="Passport" style="height:200px; object-fit:cover;">
+                <div class="card-body">
+                  <h5 class="card-title">${user.name}</h5>
+                  <p class="card-text">
+                    <strong>Phone:</strong> ${user.phone}<br>
+                    <strong>DOB:</strong> ${user.dob}<br>
+                    <strong>Gender:</strong> ${user.gender}<br>
+                    <strong>Occupation:</strong> ${user.occupation} ${user.otherOccupation || ""}<br>
+                    <strong>State:</strong> ${user.stateOfOrigin}
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        $("#results").html(html);
+      }
+    });
+  } else {
+    $("#results").html("<p>Please enter a search term above.</p>");
+  }
+</script>
+
+
+</body>
+</html>
